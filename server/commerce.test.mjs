@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {price,checkoutBody,checkOrder,newGiftToken,tokenMatches,createCheckout} from './commerce.mjs';
+const local={id:'order-1',amount_cents:990,plan:'special',status:'pending',provider_order_id:'provider-1',idempotency_key:'6460cfb3-5efd-4c9e-a9a9-9bb0c4f04fd2'};
+const remote={id:'provider-1',external_reference:'order-1',currency:'BRL',user_id:'123',total_amount:'9.90',total_paid_amount:'9.90',status:'processed',status_detail:'accredited'};
+assert.equal(price('special'),990);assert.throws(()=>price('other'));
+assert.equal(checkoutBody(local,'a@example.com').total_amount,'9.90');assert.throws(()=>checkoutBody({...local,amount_cents:1},'a@example.com'));
+assert.equal(checkOrder(remote,local,'123'),'approved');
+assert.equal(checkOrder({...remote,currency:'USD'},local,'123'),'invalid');
+assert.equal(checkOrder({...remote,total_amount:'1.00'},local,'123'),'invalid');
+assert.equal(checkOrder({...remote,user_id:'456'},local,'123'),'invalid');
+assert.equal(checkOrder({...remote,status:'created'},local,'123'),'pending');
+assert.equal(checkOrder({...remote,status_detail:'partially_refunded'},local,'123'),'refunded');
+assert.equal(checkOrder({...remote,total_paid_amount:'0.00'},local,'123'),'pending');
+const {token,tokenHash}=newGiftToken();assert.equal(tokenMatches(token,tokenHash),true);assert.equal(tokenMatches('bad',tokenHash),false);
+const result=await createCheckout({order:local,email:'a@example.com',token:'unit-test',fetchImpl:async(url,opts)=>{assert.equal(url,'https://api.mercadopago.com/v1/orders');assert.equal(opts.headers['X-Idempotency-Key'],local.idempotency_key);return {ok:true,json:async()=>({id:'provider-1',checkout_url:'https://www.mercadopago.com.br/checkout/v1/redirect?order_id=provider-1'})}}});assert.equal(result.provider_order_id,'provider-1');
+console.log('Commerce adapter: 13 assertions passed; no live payment was created.');
