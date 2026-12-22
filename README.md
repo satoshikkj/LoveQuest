@@ -1,32 +1,19 @@
-# LOVEQUEST — Memories of Us (V5)
+# LoveQuest — Memories of Us / V6
+The existing original three-campaign RPG is preserved. The V6 extends the V5.1 engine with a six-stage creation studio and a richer, original layered pixel character renderer. No external character art or proprietary game UI was copied.
 
-Original, local, browser-based pixel RPG. Three independent campaigns and ten main chapters per campaign. Production runtime uses HTML/CSS/Canvas and native browser APIs without paid dependencies.
+## Main changes
+- Studio: recipient and creator names, relationship date, special occasion and campaign, intended delivery date; independent character designer with real four-direction preview and animated walk; 10 ordered multimedia envelopes; up to five personalized multiple-choice questions; optional intro, original symbolic final challenge, personal letter and voluntary surprise question; review.
+- Nine hairstyles, six outfits, seven accessory states, four face detail states, eyewear and nine independently configurable color channels. Avatar renderer is shared by all maps, scene, studio and finale.
+- Imported gifts and old saves migrate through the additive V5 schema. Quiz answers are randomized on each question. Final challenge runs before the promise in chapter ten; the last envelope opens and the existing cinematic continues. New surprise answers are saved with the campaign.
+- Preview is free and isolated from campaign saves; exit returns to the editor. Drafts remain local. Export creates a plain JSON gift which can be opened via the main menu by its recipient.
+- Original LoveQuest display font with source in game/assets, improved palette, menu and editor, nuanced house details, soil, water movement and night lantern glows.
+- No new paid dependencies, no network calls for creating or playing gifts. Audio remains the original synthesized ambient score.
 
-## Launch
-Open index.html via a static HTTP server or GitHub Pages. Main menu selects each campaign. Desktop: WASD/arrows, Shift running, E interaction, I inventory, M map, Q journal, Escape pause. Mobile: joystick, interaction, map, journal, inventory, pause. Sound starts muted; enable in settings.
+## Run and tests
+Serve index.html through a static HTTP server or GitHub Pages. Use WASD/arrows, E, I, M, Q, Esc, or mobile touch controls. Open “Criar minha aventura”.
+`node tests/game.test.cjs` drives all thirty chapter handlers, 80 collision/door targets, migration, avatar normalization and direction rendering, new multiple-choice quiz, optional three-round challenge, promise, and preview save guard.
+`node server/commerce.test.mjs` tests the existing server adapter with mock responses; no real charge.
+Actual device-specific performance, mobile file import and video/audio format compatibility still need QA.
 
-## Modules
-- game/art.js: original procedural pixel art, sprites, palettes and map composition.
-- game/campaigns.js: 30 chapter definitions, room names and rewards.
-- game/storage.js: versioned IndexedDB persistence with localStorage fallback; legacy migration and media validation.
-- game/engine.js: movement, depth sort, collision, interior transitions, weather, missions, audio, progression and finale.
-- game/ui.js: menu, settings, dialogue, minigames, inventory, map, album and gift editor.
-- game/game.css: responsive game UI.
-- legacy-v4.html and old scripts: preserved previous edition (launching V4 can still change legacy save data).
-- supabase/schema.sql and supabase/v5-commerce.sql: proposed private database foundation, not applied.
-- server/commerce.mjs: server-only Mercado Pago Orders adapter, server prices, token hashes and provider reconciliation, not connected to the game.
-
-## Implemented and tested
-Three campaigns with ten chapters each, doors and interiors, map/fast travel, player and partner styling, dialogue with choices/history/typewriter, collection/gardening/decorating, recipes, fishing with assist, ordering photo tiles, dance sequence, written promise, side activities, inventory and combination, achievements, local save/load and import/export, ten multimedia envelopes, settings, and final scene.
-Node tests (no browser dependency): `node tests/game.test.cjs` checks 80 collision/door targets, drives the actual handlers in 30 chapters including minigames, and checks V4 migration. `node server/commerce.test.mjs` verifies adapter rules with synthetic responses. Actual browsers still require device-specific QA including touch controls, large media and IndexedDB quotas.
-
-## Compatibility and privacy
-Legacy V4 gift JSON with 3 or 5 envelopes is supported. Existing five chapters stay in the same order; new chapters receive default content. V4 progress migrates when loaded; V3 stage is mapped to the nearest chapter and the current task restarts. V4 files and saves are preserved. Save and publish actions are not interchangeable. Gift files include readable personal media. No customer data is sent to a server; no public image bucket. Release date is informational locally. Exported files do not provide cryptographic access controls.
-
-## Commercial next step
-Do not use GitHub Pages to hold customer media, keys or payment tokens. Provision Supabase Auth and private Storage, run schema migrations in a test project, create server routes with ownership verification, per-user quotas, rate limiting, HTTPS, size/MIME validation, and deletion. The adapter creates a payment order using server-defined prices, idempotency, and validates provider state, BRL amount, merchant ID and internal reference. No real checkout runs until test credentials and a server are configured. Only after verifying an order should server code generate the share token, store its hash, and issue a private recipient link. SQL redemption function is service-role-only and rejects revoked, expired, unpaid or not-yet-released publications. Implement signed webhook verification, transactional event handling, coupon quota, password verification, signed media URLs, QR and live sandbox tests before accepting payments. The commerce adapter has no public routes and cannot charge customers by itself.
-
-Mercado Pago documentation: https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/create-order and https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/payment-management/status/order-status
-
-## Remaining production work
-Dedicated larger maps/unique interior designs for every named location, more elaborate sprite sheets, independent pose animations (sleep/sit/hug/dance), expanded cinematic photo sequence and true rhythmic minigame, advanced audio and environmental effects, individual item categories and richer optional quests, release/publish/authentication and real commercial system. The V5 has actual playable mechanics but is not a finished commercial-grade game.
+## Privacy and commerce
+Do not publish exported gifts publicly. JSON contains readable private media, quiz answers and final messages. Envelopes are narrative locks, not cryptographic access control. The date of delivery is informational. Hosting links, authentication, private media, QR codes and real Pix/card payments remain backend work; V5 commercial adapter and schema stay intact. See README-v5.md for the planned secure order/redeem flow and remaining game work.
