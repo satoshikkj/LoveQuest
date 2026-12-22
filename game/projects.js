@@ -3,11 +3,13 @@
 const PROJECT_LIMIT=40, GIFT_LIMIT=80, MEDIA_LIMIT=65*1024*1024, IMPORT_LIMIT=100*1024*1024;
 const idOkay=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{8,80}$/.test(id);
 function localId(){if(typeof crypto!=='undefined'&&crypto.randomUUID)return crypto.randomUUID();return 'local-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
-async function legacyGiftId(g){if(cryptoAvailable()){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(g)));return 'legacy-'+Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')}return localId()}
+async function digestGift(g){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(g)));return 'legacy-'+Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')}
+function legacyProjection(g){let old={};const view=a=>Object.fromEntries(['skin','hair','hairHi','clothes','clothesHi','eyes','pants','shoes','accessoryColor','style','outfit','faceDetail','glasses','accessory'].map(k=>[k,a[k]]));for(let key of ['to','from','date','theme','giftId','avatar','partner','occasion','release','anniversary','intro','quiz','trial','trialName','surprise','surpriseYes','surpriseNo','finalLetter','question','answer','letters'])old[key]=key==='avatar'||key==='partner'?view(g[key]):key==='letters'?g.letters.map(l=>Object.fromEntries(['title','date','text','photo','audio','video'].map(k=>[k,l[k]]))):g[key];return old}
+async function legacyGiftId(g){if(!cryptoAvailable())return localId();let old=legacyProjection(g),canonical=normalizeGift(old);if(JSON.stringify(canonical)===JSON.stringify(g)){let past=await digestGift(old);if(await dbGet('gift-save:'+past))return past}return digestGift(g)}
 const dateNow=()=>new Date().toISOString();
 let projectQueue=Promise.resolve(),giftQueue=Promise.resolve();
 function queued(which,action){let old=which==='project'?projectQueue:giftQueue;let p=old.catch(()=>{}).then(action);if(which==='project')projectQueue=p;else giftQueue=p;return p}
-function mediaTotal(g){return (g.letters||[]).reduce((n,l)=>n+['photo','audio','video'].reduce((a,k)=>a+(typeof l[k]==='string'?l[k].length:0),0),0)}
+function mediaTotal(g){return giftMediaTotal(g)}
 function projectSummary(id,g,updated){return {id,to:str(g.to,60),from:str(g.from,60),theme:Number(g.theme)||0,title:str(g.projectTitle,80),updated,media:mediaTotal(g)}}
 function projectDraft(raw){let g=normalizeGift(raw);g.to=str(raw.to,60);g.from=str(raw.from,60);g.projectTitle=str(raw.projectTitle,80);g.quiz=Array.isArray(raw.quiz)?raw.quiz.slice(0,12).filter(q=>q&&typeof q==='object').map(q=>({question:str(q.question,200),answer:str(q.answer,100),wrong1:str(q.wrong1,100),wrong2:str(q.wrong2,100)})):[];return g}
 async function readIndex(key){let a=await dbGet(key);return Array.isArray(a)?a.filter(r=>r&&idOkay(r.id)):[]}
@@ -17,7 +19,7 @@ async function migrateDraft(){if(await dbGet('project:migrated'))return;let draf
 async function listProjects(){await migrateDraft();return readIndex('project:index')}
 async function readProject(id){if(!idOkay(id))return null;let row=await dbGet('project:'+id);try{return row?{gift:projectDraft(row.gift),updated:row.updated}:null}catch{return null}}
 function saveKey(data){let id=data?.gift?.giftId;return idOkay(id)?'gift-save:'+id:'save:'+data.world}
-async function storeGame(data){let key=saveKey(data);if(!key.startsWith('gift-save:'))return dbSet(key,data);let id=data.gift.giftId;return queued('gift',async()=>{let rows=await readIndex('gift:index');if(!rows.some(r=>r.id===id)&&rows.length>=GIFT_LIMIT)return false;if(!await dbSet(key,data))return false;return dbSet('gift:index',[{id,to:str(data.gift.to,60),from:str(data.gift.from,60),theme:data.world,chapter:data.chapter,updated:data.updated},...rows.filter(r=>r.id!==id)])})}
+async function storeGame(data){let key=saveKey(data);if(!key.startsWith('gift-save:'))return dbSet(key,data);let id=data.gift.giftId;return queued('gift',async()=>{let rows=await readIndex('gift:index');if(!rows.some(r=>r.id===id)&&rows.length>=GIFT_LIMIT)return false;if(!await dbSet(key,data))return false;return dbSet('gift:index',[{id,to:str(data.gift.to,60),from:str(data.gift.from,60),theme:data.world,chapter:data.chapter,total:storyCount(data.gift),updated:data.updated},...rows.filter(r=>r.id!==id)])})}
 async function removeGiftSave(id){if(!idOkay(id))return false;return queued('gift',async()=>{let rows=await readIndex('gift:index');if(!await dbSet('gift:index',rows.filter(x=>x.id!==id)))return false;await dbDelete('gift-save:'+id);return true})}
 async function clearProjectRecords(){for(let r of await readIndex('project:index'))await removeProject(r.id);for(let r of await readIndex('gift:index'))await removeGiftSave(r.id);await dbSet('project:migrated',true)}
 // Password-protected offline export. The imported playable copy is stored locally in readable form;

@@ -1,7 +1,7 @@
 'use strict';
 // Cache only public static assets, never imported gifts, personal media or future API routes.
-const VERSION='lovequest-static-v7.0.0';
-const FILES=['./','index.html','player.html','landing.css?v=7','landing.js?v=7','pixel.css?v=4','game/game.css?v=7','game/studio.css?v=7','game/v7.css?v=7','game/art.js?v=7','game/campaigns.js?v=7','game/storage.js?v=7','game/characters.js?v=7','game/engine.js?v=7','game/ui.js?v=7','game/studio.js?v=7','game/projects.js?v=7','game/v7.js?v=7','pwa.js?v=7','manifest.webmanifest','game/assets/lovequest-pixel.woff','game/assets/lovequest-icon-192.png','game/assets/lovequest-icon-512.png','game/assets/lovequest-icon.svg','game/assets/lovequest-share.png'];
+const VERSION='lovequest-static-v10.0.0';
+const FILES=['./','index.html','player.html','landing.css?v=10','landing.js?v=10','pixel.css?v=4','game/game.css?v=10','game/studio.css?v=10','game/v7.css?v=10','game/v10.css?v=10','game/art.js?v=10','game/worlds.js?v=10','game/story.js?v=10','game/audio.js?v=10','game/campaigns.js?v=10','game/storage.js?v=10','game/characters.js?v=10','game/engine.js?v=10','game/ui.js?v=10','game/studio.js?v=10','game/projects.js?v=10','game/v7.js?v=10','pwa.js?v=10','manifest.webmanifest','game/assets/lovequest-pixel.woff','game/assets/lovequest-icon-192.png','game/assets/lovequest-icon-512.png','game/assets/lovequest-icon.svg','game/assets/lovequest-share.png'];
 const ALLOWED=new Set(FILES.map(p=>new URL(p,self.registration.scope).pathname));
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('lovequest-static-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

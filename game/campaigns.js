@@ -6,7 +6,7 @@ const locales=[
 ['Vila do Pinhal','Estufa Decorada','Lago Congelado','Chalé da Lareira','Floresta Congelada','Praça Iluminada','Oficina de Presentes','Mercado de Natal','Campo Nevado','Chalé das Memórias'],
 ['Porto de Luar','Jardim dos Desejos','Praia Noturna','Café da Virada','Campo de Lanternas','Ponte Iluminada','Festival da Meia-Noite','Praça das Promessas','Mirante da Contagem','Casa dos Sonhos']
 ];
-const roomNames=[['Cafeteria','Casa do Casal','Estufa das Flores'],['Chalé da Lareira','Oficina de Presentes','Mercado de Natal'],['Café da Virada','Casa dos Sonhos','Oficina de Lanternas','Pavilhão do Festival','Quarto das Memórias']];
+const roomNames=[['Cafeteria','Casa do Casal','Estufa das Flores'],['Chalé da Lareira','Oficina de Presentes','Mercado de Natal','Refúgio de inverno'],['Café da Virada','Casa dos Sonhos','Oficina de Lanternas','Pavilhão do Festival','Quarto das Memórias']];
 const missionNames=[
 ['Corações perdidos','Jardim para dois','A guardiã das memórias','Carta a caminho','O nosso mirante','Receita de carinho','Lago dos desejos','Fotografia em pedaços','Caça às lembranças','Um futuro a dois'],
 ['Presentes desaparecidos','Decorando o pinhal','O segredo do carteiro','Cartinha de Natal','A estrela no alto','Biscoitos de inverno','A flor da estufa','O presente reconstruído','Boneco de neve','A ceia de Natal'],
@@ -28,7 +28,7 @@ const journalText=[
 ['Cada estrela marca um dia que valeu a pena.','Acenda uma luz para cada sonho.','O tempo passa, a nossa história fica.','O futuro começa com o que escrevemos hoje.','O relógio não mede o que sentimos.','Vamos preparar a festa sem pressa.','Doze meses, infinitas lembranças.','O ano foi feito de muitos pequenos instantes.','Dançar juntos é esquecer o relógio.','Que o próximo ano nos encontre lado a lado.']
 ];
 const roomsEntry=()=>maps[world].homes.map(([x,y],i)=>({pos:[x+34,y+70],id:'room'+i,name:roomNames[world][i]||'Casa da Vila'}));
-const exteriorPOI=()=>{let m=maps[world];return [[320,245],m.acts[0],[m.pond[0]+m.pond[2]/2,m.pond[1]-14],[m.homes[0][0]+34,m.homes[0][1]+70],[100,400],[320,355],[420,410],[m.homes[1][0]+34,m.homes[1][1]+70],[220,375],m.final].map((p,i)=>({name:locales[world][i],pos:p}))};
+const exteriorPOI=()=>{let m=maps[world];return [[320,245],m.acts[0],[m.pond[0]+m.pond[2]/2,m.pond[1]-14],[m.homes[0][0]+34,m.homes[0][1]+70],[100,400],[320,355],[420,410],[m.homes[1][0]+34,m.homes[1][1]+70],[220,375],m.final].map((p,i)=>({name:locales[world][i],pos:p})).concat(districtActivities[world].map(a=>({name:a.title,pos:a.pos})),roomsEntry().filter((e,i)=>i>=2).map(e=>({name:e.name,pos:e.pos})))};
 const extraSpots=[
 [[95,195],[222,375],[410,410]],
 [[70,225],[225,390],[560,430]],
