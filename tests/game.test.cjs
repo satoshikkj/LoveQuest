@@ -1,10 +1,10 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const blank=()=>{};const ctx=new Proxy({}, {get:(target,key)=>target[key]??blank,set:(obj,k,v)=>(obj[k]=v,true)});
-class Element{constructor(t){this.tagName=t.toUpperCase();this.children=[];this.style={setProperty(){}};this.dataset={};this.value='';this.hidden=false;this.open=false;this.textContent='';this.classList={toggle(){}};}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}setAttribute(){}removeAttribute(){}addEventListener(){}showModal(){this.open=true}close(){this.open=false}querySelectorAll(){return []}animate(){}get firstElementChild(){return this.children[0]}getContext(){return ctx}}
+class Element{constructor(t){this.tagName=t.toUpperCase();this.children=[];this.style={setProperty(){}};this.dataset={};this.value='';this.hidden=false;this.open=false;this.textContent='';this.classList={toggle(){},add(){},remove(){}};}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}setAttribute(){}removeAttribute(){}addEventListener(){}showModal(){this.open=true}close(){this.open=false}querySelectorAll(){return []}contains(){return false}animate(){}get firstElementChild(){return this.children[0]}getContext(){return ctx}}
 const els={},el=id=>els[id]||=new Element('div');el('joystick').append(new Element('span'));
 const document={getElementById:el,createElement:t=>new Element(t),documentElement:new Element('html'),body:new Element('body'),querySelectorAll:()=>[],querySelector:()=>null,addEventListener:()=>{},hidden:false};
-const data={};const c=vm.createContext({document,console,Math,Date,Array,Number,String,JSON,Error,Boolean,Set,setInterval:()=>0,setTimeout:()=>0,clearInterval(){},clearTimeout(){},addEventListener(){},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){},performance:{now:()=>0},localStorage:{setItem(k,v){data[k]=v},getItem(k){return data[k]||null},removeItem(k){delete data[k]}},window:{},navigator:{},confirm:()=>true});
-for(let f of ['art','campaigns','storage','characters','engine','ui','studio'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../game',f+'.js'),'utf8'),c,{filename:f});
+const data={};const c=vm.createContext({document,console,Math,Date,Array,Number,String,JSON,Error,Boolean,Set,setInterval:()=>0,setTimeout:()=>0,clearInterval(){},clearTimeout(){},addEventListener(){},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){},performance:{now:()=>0},localStorage:{setItem(k,v){data[k]=v},getItem(k){return data[k]||null},removeItem(k){delete data[k]}},window:{},navigator:{},crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,Uint8Array,btoa,atob,confirm:()=>true});
+for(let f of ['art','campaigns','storage','characters','projects','engine','ui','studio'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../game',f+'.js'),'utf8'),c,{filename:f});
 const run=s=>vm.runInContext(s,c);
 for(let w=0;w<3;w++){
  const reachable=run(`(()=>{begin(${w},null,false);let ret=[];function reach(start){let seen=new Set([start.join(',')]),q=[start];for(let i=0;i<q.length;i++){let [x,y]=q[i];for(let [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&!blocked(a,b)){seen.add(k);q.push([a,b])}}}return q}let q=reach([320,245]);for(let e of roomsEntry())ret.push(q.some(p=>Math.hypot(p[0]-e.pos[0],p[1]-e.pos[1])<25));for(let k=0;k<10;k++){let d=missionDefinition(world,k);if(d.room){loadArea(d.room);let r=reach([302,279]);for(let a of d.spots)ret.push(r.some(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<30));ret.push(r.some(p=>p[1]>263));loadArea('overworld')}else for(let a of d.spots)ret.push(q.some(p=>Math.hypot(p[0]-a[0],p[1]-a[1])<(d.kind==='collect'?14:30)))}return ret})()`);assert.ok(reachable.every(Boolean),'Unreachable target in world '+w);console.log('World '+w+': '+reachable.length+' reachable objectives/doors');
@@ -26,3 +26,29 @@ assert.deepEqual(Array.from(quizResult),[3,'Quiz completo: 2 perguntas',1]);run(
 const finale=run(`(()=>{let g=demoGift(1);g.trial='custom';g.trialName='A distância';begin(1,g,true,false);chapter=9;resetTask();promiseGame();for(let v of ['Escutar','Confiar','Respeitar']){let b=body.children.flatMap(x=>x.children).find(x=>x.textContent===v);if(!b)throw Error('Challenge button missing');b.onclick()}let input=body.children.find(x=>x.tagName==='TEXTAREA');input.value='Sempre juntos';body.children.find(x=>x.textContent==='Guardar promessa').onclick();return [chapter,decisions.trial,decisions.promise]})()`);
 assert.deepEqual(Array.from(finale),[10,'A distância','Sempre juntos']);console.log('V6 customized quiz, three-round final challenge and promise passed');
 (async()=>{run('previewMode=true');assert.equal(await run('saveProgress(false)'),false);run('previewMode=false');console.log('Preview persistence guard passed')})().catch(e=>{console.error(e);process.exitCode=1});
+
+(async()=>{
+ let p=run("projectDraft({...demoGift(0),to:'Ana',from:'Alex',giftId:'project-test-001'})");
+ let q=run("projectDraft({...demoGift(0),to:'Jo',from:'Lu',giftId:'project-test-002'})");
+ c.p=p;c.q=q;
+ assert.equal(await run("writeProject(p.giftId,p)"),true);
+ assert.equal(await run("writeProject(q.giftId,q)"),true);
+ let list=await run("listProjects()");assert.ok(list.some(x=>x.id===p.giftId));assert.ok(list.some(x=>x.id===q.giftId));
+ assert.equal((await run("readProject(p.giftId)")).gift.to,'Ana');
+ assert.equal((await run("readProject(q.giftId)")).gift.to,'Jo');
+ assert.equal(await run("storeGame({world:0,gift:p,chapter:2,updated:dateNow()})"),true);
+ assert.equal(await run("storeGame({world:0,gift:q,chapter:7,updated:dateNow()})"),true);
+ assert.equal((await run("dbGet('gift-save:'+p.giftId)")).chapter,2);
+ assert.equal((await run("dbGet('gift-save:'+q.giftId)")).chapter,7);
+ let encrypted=await run("encryptGift(p,'uma-frase-de-teste-2026')");c.encrypted=encrypted;
+ assert.equal(encrypted.format,'lovequest-encrypted-gift');
+ assert.ok(!JSON.stringify(encrypted).includes('Ana'));
+ let recovered=await run("decryptGift(encrypted,'uma-frase-de-teste-2026')");assert.equal(recovered.to,'Ana');assert.equal(recovered.giftId,p.giftId);
+ await assert.rejects(run("decryptGift(encrypted,'uma-senha-errada')"),/Senha incorreta/);
+ const tampered={...encrypted,ciphertext:(encrypted.ciphertext[0]==='A'?'B':'A')+encrypted.ciphertext.slice(1)};c.tampered=tampered;
+ await assert.rejects(run("decryptGift(tampered,'uma-frase-de-teste-2026')"),/Senha incorreta/);
+ assert.equal(await run("removeProject(p.giftId)"),true);
+ assert.equal(await run("readProject(p.giftId)"),null);
+ assert.equal((await run("readProject(q.giftId)")).gift.to,'Jo');
+ console.log('V7: isolated local projects and gift slots, protected file round-trip, wrong password/tamper rejection, selective deletion passed');
+})().catch(e=>{console.error(e);process.exitCode=1});
