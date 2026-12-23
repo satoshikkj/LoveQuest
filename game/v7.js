@@ -8,4 +8,4 @@ function tutorialTick(){if(!tutorial)return;if(tutorial.phase===0&&Math.hypot(po
 const pageParams=new URLSearchParams(location.search),route=['studio','receive','demo'].includes(pageParams.get('mode'))?pageParams.get('mode'):'demo';
 const requested=Number(pageParams.get('world'));if(pageParams.has('world')&&[0,1,2].includes(requested)){world=requested;gift=demoGift(world);chapter=0;resetTask();loadArea('overworld');refreshMenu()}
 $('mainMenu').dataset.mode=route;$('playerModeLabel').textContent=route==='studio'?'LOVEQUEST STUDIO':route==='receive'?'LOVEQUEST PLAYER':'MEMORIES OF US';
-if(route==='studio')openStudio();else if(route==='receive')openGiftFile();
+if(route==='studio')openStudio();else if(route==='receive')openGiftAccess(pageParams.get('id')||'');

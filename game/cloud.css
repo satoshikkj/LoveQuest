@@ -1,0 +1,10 @@
+/* V11.0 — envelopes, parchment and native touch-sized controls */
+.cloud-cover{display:grid;justify-items:center;text-align:center;background:#523b55;color:#ffe6bf;padding:16px 10px 11px;border:2px solid #ad846f;box-shadow:3px 3px #cbb18d}
+.cloud-cover canvas{width:min(100%,192px);height:auto;image-rendering:pixelated}
+.cloud-cover h3{font:400 15px/1.5 var(--lq-pixel);margin:8px 0 3px;color:#ffe1ad}
+.cloud-label{display:grid;gap:5px;margin:12px 0;font-weight:700;font-size:14px;color:#593e4b}
+.cloud-label input{min-height:44px;width:100%;border:2px solid #9c7868;background:#fff5df;color:#3e2b3e;padding:10px;font:500 16px/1.4 system-ui}
+.cloud-label input:focus{outline:2px solid #b97283;outline-offset:2px}
+.cloud-label input[readonly]{background:#f0dfba}
+.cloud-status{font-size:13px;line-height:1.5;color:#614557;overflow-wrap:anywhere;min-height:20px}
+.game-panel button{touch-action:manipulation}

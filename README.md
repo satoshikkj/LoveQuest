@@ -1,6 +1,16 @@
-# LoveQuest — Memories of Us · V10.16 / Living Memories
+# LoveQuest — Memories of Us · V11.0 / Acesso à nossa história
 
-Original romantic 2D pixel-art game and personalizable gift editor for the browser, developed for Richard Alerrandro. This release consolidates the V10.11–V10.16 artistic and gameplay iteration without starting the V11 cloud/commerce project.
+Original romantic 2D pixel-art game and personalizable gift editor for the browser, developed for Richard Alerrandro. This release preserves the V10.16 artistic and gameplay iteration and adds V11.0 encrypted cross-device gift delivery. Commerce remains pending.
+
+## V11.0 — Online gift delivery (initial)
+- Creator signs in with Supabase Auth (email/password); recipients need no account.
+- Studio review step publishes an encrypted snapshot and returns a random 80-bit ID, a private access URL with the ID only, and the chosen/generated password. The recipient enters with ID + password and opens the exact customized world, including chapters, quizzes and media.
+- Passwords are not stored or sent as plaintext for gift access: browser derives a separate PBKDF2-SHA256 access proof (250,000 iterations) and encrypts the payload with existing random-salt AES-GCM. The DB stores the proof hash and encrypted content, and denies direct table access. The creator's Auth password is sent only to Supabase Auth over HTTPS.
+- SQL migration `supabase/v11-gift-access.sql` is independent of older commerce scaffolding. Private schema; RLS and restricted grants; public invoker RPC wrappers; ownership validation, per-ID failed attempt limit and scheduled release; publish/read/delete/list APIs. The deployed public configuration uses a publishable key only. Never put service-role or database secrets in frontend files.
+- One-time encrypted snapshot per publication, 8 MiB ciphertext limit, up to 10 gifts / 40 MiB per creator and initial 250 MiB total quota. Larger gifts can use the existing encrypted file export. Provider limits may also apply.
+- Existing local project and gift saves (schema 6) remain compatible. Progress is local to the recipient's device; deleting an online publication stops new redemptions, not access to a copy already unlocked on a device. Password recovery, server-side progress sync and payment are not implemented.
+- Deploy setup: apply SQL to an isolated Supabase project, configure email Auth and redirect URL, set only Project URL + publishable key in `game/cloud-config.js`. Set the Supabase Auth Site URL to https://satoshikkj.github.io/LoveQuest/ and add the Studio redirect URL if desired. The default SMTP only sends confirmation to project team member addresses; configure custom SMTP before public creator signup. Verify email confirmation, publication, cross-device redemption, schedule, rejection, deletion and privacy before commercial release.
+- `node tests/cloud.test.cjs` tests client encryption, distinct access proofs, remote transport contract, unique storage ID, failed password/scheduling, account-required publishing, and disabled configuration. It uses mocked HTTP; the SQL database is tested separately with rollback-only fixtures.
 
 ## Play
 Serve `index.html` through HTTP(S); no bundler, API key, paid assets, or server required for the local edition.
@@ -38,6 +48,6 @@ Asset pipeline: `tools/build-atlas.cjs` imports the original generated 1536×102
 - `node tests/browser.test.cjs`: existing optional full browser test requires a real Playwright Chromium executable. Local launcher is not accompanied by its binary. Browser smoke testing in production and device testing are separate. No physical Android/iOS or measured FPS claims.
 
 ## Boundaries
-This is a substantial artistic iteration, not a literal 10/10 or finalized professional art certification; custom characters and some props remain authored through raster-generating code; environment art now includes 12 imported raster sprites. The three original base maps remain the same size. New maps are separately composed rather than expanding save coordinates. More bespoke artwork, maps, long-form story, adaptive musical production and animation frames could be developed later. V11 cloud/media/accounts, V12 real checkout/Pix/card and secure links remain reserved for later. No external service or payment contracted.
+This is a substantial artistic iteration, not a literal 10/10 or finalized professional art certification; custom characters and some props remain authored through raster-generating code; environment art now includes 12 imported raster sprites. The three original base maps remain the same size. New maps are separately composed rather than expanding save coordinates. More bespoke artwork, maps, long-form story, adaptive musical production and animation frames could be developed later. V11.0 online gift access is available when connected; larger private media storage, complete account recovery, sync, V12 real checkout/Pix/card and further commercial features remain pending. Supabase project created at zero initial quoted cost; no payment service contracted.
 
 Previous release documents: README-v10.10.md, README-v10.5.md, README-v10.md, README-v7.md, README-v6.md, README-v5.md.
