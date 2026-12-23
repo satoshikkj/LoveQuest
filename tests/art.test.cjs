@@ -1,11 +1,12 @@
-const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),{createCanvas}=require('@napi-rs/canvas');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),{createCanvas,loadImage}=require('@napi-rs/canvas');
 // Optional native Canvas integration test; no browser or network needed.
 const repo=path.resolve(__dirname,'..');const blank=()=>{};class Element{constructor(t){this.tagName=t.toUpperCase();this.children=[];this.style={setProperty(){}};this.dataset={};this.value='';this.hidden=false;this.open=false;this.textContent='';this.classList={toggle(){},add(){},remove(){}};}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}setAttribute(){}removeAttribute(){}addEventListener(){}showModal(){this.open=true}close(){this.open=false}querySelectorAll(){return []}contains(){return false}animate(){}get firstElementChild(){return this.children[0]}}
 let canvases=new Set(['game','portrait','sealCanvas','transitionSeal']),els={},el=id=>els[id]||=(canvases.has(id)?createCanvas(76,76):new Element('div'));el('joystick').append(new Element('span'));el('game').width=400;el('game').height=240;el('stage').clientHeight=720;el('stage').clientWidth=1200;
 const document={getElementById:el,createElement:t=>t==='canvas'?createCanvas(300,150):new Element(t),documentElement:new Element('html'),body:new Element('body'),querySelectorAll:()=>[],querySelector:()=>null,addEventListener:()=>{},hidden:false};
 const data={};const c=vm.createContext({document,console,Math,Date,Array,Number,String,JSON,Error,Boolean,Set,setInterval:()=>0,setTimeout:()=>0,clearInterval(){},clearTimeout(){},addEventListener(){},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){},performance:{now:()=>1000},localStorage:{setItem(k,v){data[k]=v},getItem(k){return data[k]||null},removeItem(k){delete data[k]}},window:{},navigator:{},crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,Uint8Array,btoa,atob,confirm:()=>true});
-for(let f of ['art','worlds','campaigns','story','storage','characters','renaissance','atelier-art','retreats','projects','audio','engine','ui','studio'])vm.runInContext(fs.readFileSync(path.join(repo,'game',f+'.js'),'utf8'),c,{filename:f});
+for(let f of ['art','worlds','campaigns','story','storage','characters','renaissance','atelier-art','retreats','living-art','projects','audio','engine','ui','activities','studio'])vm.runInContext(fs.readFileSync(path.join(repo,'game',f+'.js'),'utf8'),c,{filename:f});
 const run=s=>vm.runInContext(s,c);
+;(async()=>{const atlas=await loadImage(path.join(repo,'game/assets/living-world.png'));c.atlas=atlas;assert.equal(run('installLivingAtlas(atlas,false)'),true);const atlas2=await loadImage(path.join(repo,'game/assets/living-world-2.png'));c.atlas2=atlas2;assert.equal(run('installLivingAtlas(atlas2,false,1)'),true);assert.equal(run('livingBounds.length'),12);sceneReset();function sceneReset(){run('sceneCache.clear();retreatCache.clear()')}
 
 const hashes=new Set(),{createHash}=require('node:crypto');
 function hash(cv){return createHash('sha256').update(cv.toBuffer('image/png')).digest('hex')}
@@ -37,4 +38,10 @@ assert.notEqual(hash(seal[0]),hash(seal[1]));assertRaster(seal[0],'sealed envelo
 run("begin(0,null,true,false);for(let i=0;i<220;i++){let a={...baseAvatar(),hair:'#'+i.toString(16).padStart(6,'0')};characterSprite(ctx,200,120,a,'down',false,false,0,'idle')}");
 assert.ok(run('spriteFrames.size')<=192);assert.ok(run('sceneCache.size')<=4);
 for(let w=0;w<3;w++){run(`begin(${w},null,true,false);chapter=10;resetTask();cinematic=1;for(let t of [1.5,4,9]){cinemaTime=t;draw()}`);assertRaster(el('game'),'finale '+w,100)}
-console.log('V10.10: native raster checks of 6 outdoor regions, 12 interiors, 56 avatar action/direction combinations, seal animation and bounded caches passed');
+for(let w=0;w<3;w++){
+ const a=run(`(()=>{begin(${w},null,true,false);let canvases=[];function scene(){let c=document.createElement('canvas');c.width=240;c.height=132;canvases.push(c);return c}recipeScene(scene(),recipeNames[world],3,.6);fishingScene(scene(),'bite',50,1,.6);danceScene(scene(),4,.9);puzzleFallback(scene());let paint=narrativeCover(scene(),gift,false);paint(.4);return canvases})()`);
+ for(let [i,cv] of Array.from(a).entries())assertRaster(cv,'activity/intro '+w+':'+i,30)
+}
+console.log('V10.16: native raster checks of 6 outdoor regions, 12 interiors, 56 avatar action/direction combinations, seal animation and bounded caches passed');
+
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -205,7 +205,7 @@ function drawRetreat(){
  if(retreatFindCount()===3&&!sideDone.includes('retreat-finish'))layer.push({y:a.finish[1]+1,draw:g=>marker(g,...a.finish)});
  if(sideDone.includes('retreat-finish')){let [x,y]=a.finish;layer.push({y:y+18,draw:g=>characterSprite(g,x+17,y+18,gift.partner,'down',false,false,clock,'happy')})}
  layer.push({y:pos.y,draw:g=>renderPerson(g,pos.x,pos.y,gift.avatar,face,moving)});
- layer.sort((a,b)=>a.y-b.y).forEach(o=>o.draw(ctx));livingDetails(ctx,true);ctx.restore();
+ layer.filter(o=>withinView(o,w,h)).sort((a,b)=>a.y-b.y).forEach(o=>o.draw(ctx));livingDetails(ctx,true);ctx.restore();
  if(settings.shadows){let tone=world===0?'#f6b57c':world===1?'#a9c6e7':'#2b3264';R(ctx,0,0,w,h,world===2?'#181e4b35':world===1?'#50607812':'#e8b07c0c');if(settings.quality!=='low'){ctx.save();ctx.globalCompositeOperation='screen';let lights=world===0?[[390,122],[272,394],[384,394],[458,394]]:world===1?[[430,205],[267,257],[371,235],[364,394],[502,359]]:[[273,169],[255,278],[366,223],[440,200],[548,198],[442,330],[549,324]];for(let [x,y] of lights)artGlow(ctx,x-camera.x,y-camera.y,42,world===2?'#ffcb83':world===1?'#f0d1a2':tone,.24);ctx.restore()}}
  if(active&&!cinematic&&!menu){drawMini();drawQuestCompass(ctx,w,h)}
 }

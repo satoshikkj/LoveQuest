@@ -4,7 +4,7 @@ class Element{constructor(t){this.tagName=t.toUpperCase();this.children=[];this.
 const els={},el=id=>els[id]||=new Element('div');el('joystick').append(new Element('span'));el('sealCanvas').width=160;el('sealCanvas').height=100;el('portrait').width=76;el('portrait').height=76;
 const document={getElementById:el,createElement:t=>new Element(t),documentElement:new Element('html'),body:new Element('body'),querySelectorAll:()=>[],querySelector:()=>null,addEventListener:()=>{},hidden:false};
 const data={};const c=vm.createContext({document,console,Math,Date,Array,Number,String,JSON,Error,Boolean,Set,setInterval:()=>0,setTimeout:()=>0,clearInterval(){},clearTimeout(){},addEventListener(){},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){},performance:{now:()=>0},localStorage:{setItem(k,v){data[k]=v},getItem(k){return data[k]||null},removeItem(k){delete data[k]}},window:{},navigator:{},crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,Uint8Array,btoa,atob,confirm:()=>true});
-for(let f of ['art','worlds','campaigns','story','storage','characters','renaissance','atelier-art','retreats','projects','audio','engine','ui','studio'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../game',f+'.js'),'utf8'),c,{filename:f});
+for(let f of ['art','worlds','campaigns','story','storage','characters','renaissance','atelier-art','retreats','living-art','projects','audio','engine','ui','activities','studio'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../game',f+'.js'),'utf8'),c,{filename:f});
 const run=s=>vm.runInContext(s,c);
 // No browser rasterization in this handler suite; visual paths are covered by tests/art.test.cjs.
 run('draw=()=>{};cacheStaticArt=()=>{};paintTerrain=()=>{}');
@@ -98,4 +98,13 @@ for(let w=0;w<3;w++){
  if(!sideDone.includes('retreat-finish')||inventory[a.reward]!==1||chapter!==2)throw Error('Scenic activity did not reward once');closePanel();let save=snapshot();restore(save);if(area!=='retreat'||retreatFindCount()!==3||inventory[a.reward]!==1||decisions.retreat!==a.choices[0])throw Error('Scenic save did not restore');
  pos={x:a.exit[0],y:a.exit[1]};interactGame();if(area!=='overworld')throw Error('Exit failed');return reached.length})()`);
  assert.equal(result,5);console.log('V10.10 world '+w+': gate lock, 5 reachable scenic points, treasure hunt, sequence activity, reward, save and exit passed')
+}
+
+// V10.16: new independent workshop interactions, single-prize replay, save.
+for(let w=0;w<3;w++){
+ const r=run(`(()=>{begin(${w},null,true,false);chapter=2;resetTask();sideDone.push('retreat-finish');loadArea('retreat');scenicWorkshop();
+ const click=(label)=>{let e=body.children.flatMap(x=>[x,...x.children]).find(x=>x.textContent===label);if(!e)throw Error('Missing new activity button '+label);e.onclick()};
+ const play=()=>{if(world===0){for(let c of ['rosa','amarela','lilás'])for(let a of ['Plantar','Regar','Colher'])click(a+' '+c)}else if(world===1){click('Esquerda');for(let x of ['Direita','Cima','Direita','Baixo','Direita','Cima'])click(x)}else{for(let color of ['Rosa','Dourada','Turquesa']){click(color);click('Soltar lanterna')}}};
+ play();let a=scenicWorkshops[world];if(!sideDone.includes('scenic-workshop')||inventory[a.reward]!==1)throw Error('New activity did not reward');click('Jogar novamente');play();if(inventory[a.reward]!==1)throw Error('Duplicate prize');closePanel();let state=snapshot();restore(state);return [chapter,sideDone.includes('scenic-workshop'),inventory[a.reward]]})()`);
+ assert.deepEqual(Array.from(r),[2,true,1]);console.log('V10.16 world '+w+': new workshop, replay, one reward, restore passed');
 }

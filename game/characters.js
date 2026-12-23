@@ -3,8 +3,8 @@
 function shade(hex,n){let v=parseInt(hex.slice(1),16);return '#'+[16,8,0].map(s=>Math.max(0,Math.min(255,((v>>s)&255)+n)).toString(16).padStart(2,'0')).join('')}
 function characterSprite(g,x,y,profile,direction='down',walk=false,npc=false,time=clock,action='idle'){
  const a=normalizeAvatar(profile),ink='#322831',s=a.skin,ss=shade(s,-34),sl=shade(s,23),h=a.hair,hh=a.hairHi,hs=shade(h,-25),c=a.clothes,ch=a.clothesHi,cs=shade(c,-37),acc=a.accessoryColor;
- if(action==='run'||action==='dance'||action==='walk')walk=true;const step=walk?Math.floor(time*(action==='run'?16:action==='dance'?8:12))%8:0,phases=[0,1,2,1,0,-1,-2,-1],phase=walk?phases[step]:0,bob=walk?(step%4===2?2:step%2):0,side=direction==='left'||direction==='right',back=direction==='up',flip=direction==='left'?-1:1;
- g.save();g.translate(Math.round(x),Math.round(y));pixelEllipse(g,0,1,11,4,'#211a2e66');if(side)g.scale(flip,1);g.translate(0,-bob);g.scale(a.body==='broad'?1.17:1,a.body==='small'?.85:a.body==='tall'?1.13:1);if(action==='sit'){g.translate(0,2);g.scale(1,.82)}if(action==='sleep'){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(0,-15)}if(action==='dance'){g.translate(phase*2,-Math.abs(phase)*2)}if(action==='lean'){g.rotate(side?.09*flip:.075)}if(action==='laugh'){g.translate(0,-(Math.floor(time*5)%2))}
+ if(action==='run'||action==='dance'||action==='walk')walk=true;const step=walk?Math.floor(time*(action==='run'?16:action==='dance'?8:12))%8:0,phases=[0,1,2,1,0,-1,-2,-1],phase=walk?phases[step]:0,bob=walk?(step%4===2?2:step%2):0,side=direction==='left'||direction==='right',back=direction==='up',flip=direction==='left'?-1:1,emotionFrame=Math.floor(Math.max(0,time)*4)%4,breath=emotionFrame===2?1:0;
+ g.save();g.translate(Math.round(x),Math.round(y));pixelEllipse(g,0,1,11,4,'#211a2e66');if(side)g.scale(flip,1);g.translate(0,-bob);g.scale(a.body==='broad'?1.17:1,a.body==='small'?.85:a.body==='tall'?1.13:1);if(action==='sit'){g.translate(0,2);g.scale(1,.82)}if(action==='sleep'){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(0,-15)}if(action==='dance'){g.translate(phase*2,-Math.abs(phase)*2)}if(action==='lean'){g.rotate((side?.055*flip:.04)+breath*.06);g.translate(0,-breath)}if(action==='hug'||action==='kiss'){g.translate(breath*(side?1:0),-breath);g.rotate(side?.022*breath:0)}if(action==='handhold'||action==='sit'){g.translate(0,-breath)}if(action==='run'){g.rotate(side?.09:.025*phase);}if(action==='laugh'){g.translate(0,-(Math.floor(time*5)%2))}
  const p=(xx,yy,w,z,col)=>R(g,xx,yy,w,z,col);
  // Legs and articulated shoes.
  p(-7,-9,14,7,ink);p(-6,-8,5,Math.max(4,7+phase),a.pants);p(1,-8,5,Math.max(4,7-phase),a.pants);p(-6,-8,2,6+phase,shade(a.pants,23));p(1,-8,2,6-phase,shade(a.pants,23));p(-7,-1+phase,6,3,ink);p(1,-1-phase,7,3,ink);p(-5,-5+phase,3,1,shade(a.pants,-21));p(3,-5-phase,3,1,shade(a.pants,-21));p(-6,-1+phase,5,2,a.shoes);p(2,-1-phase,5,2,a.shoes);p(-6,-1+phase,3,1,shade(a.shoes,35));p(2,-1-phase,4,1,shade(a.shoes,35));
@@ -80,11 +80,11 @@ function characterSprite(g,x,y,profile,direction='down',walk=false,npc=false,tim
  if(a.jewelry==='piercing'&&!back)p(side?8:4,-23,1,1,acc);
  if(['wave','dance','hug','kiss','handhold','carry','water','gift','surprise'].includes(action)){
    let raised=action==='wave'||action==='dance'||action==='surprise',extended=['hug','kiss','gift','handhold'].includes(action),wave=action==='wave'?Math.round(Math.sin(time*8)*3):0;
-   let ex=extended?14:raised?10+wave:12,ey=action==='handhold'?-9:raised?-25+Math.abs(wave):extended?-13:-11;
+   let ex=extended?14+breath:raised?10+wave:12,ey=action==='handhold'?-9-breath:raised?-25+Math.abs(wave):extended?-13-breath:-11;
    const limb=(x1,y1,x2,y2,col,width)=>{let n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1),1);for(let i=0;i<=n;i++)p(Math.round(x1+(x2-x1)*i/n)-Math.floor(width/2),Math.round(y1+(y2-y1)*i/n),width,width,col)};
    limb(7,-15,11,-13,ink,5);limb(7,-15,11,-13,c,3);limb(11,-13,ex,ey,ink,4);limb(11,-13,ex,ey,s,2);p(ex-2,ey-2,4,4,s);p(ex-1,ey-2,2,1,sl);
    if(action==='dance'||action==='surprise'){limb(-7,-15,-12,-20,ink,4);limb(-7,-15,-12,-20,c,2);p(-13,-22,3,4,s)}
-   if(action==='wave'){p(ex-1,ey-4,2,3,s)}
+   if(action==='wave'){p(ex-1,ey-4,2,3,s)}if(action==='hug'||action==='kiss'){limb(-7,-15,-3,-12,ink,5);limb(-7,-15,-3,-12,c,3);limb(-3,-12,7,-14-breath,ink,4);limb(-3,-12,7,-14-breath,s,2);p(6,-15-breath,3,3,sl)}
  }
  if(action==='carry'||action==='gift'){outline(g,9,-14,11,9,'#bd737a',ink);p(13,-14,2,9,acc);p(9,-14,11,2,acc)}if(action==='water'){outline(g,10,-12,9,6,'#61928c',ink);p(18,-11,5,2,'#94c6c5');for(let z=0;z<4;z++){let dy=(z*3+Math.floor(time*12)%5)%12;p(22+Math.floor(dy/2),-9+dy,1,2,'#b7e4e8')}}
  g.restore();

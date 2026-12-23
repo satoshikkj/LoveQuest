@@ -1,0 +1,18 @@
+/* V10.16 — game-native activity surfaces, mobile-first */
+.activity-scene{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #704c50;box-shadow:0 0 0 2px #e0bf8b,0 4px 0 #bd9474;margin:2px 0 15px;background:#47364a}
+.activity-steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.activity-steps span{padding:7px 9px;border:1px solid #a88a72;background:#ead5ac;color:#5d4750;font:700 11px/1.5 system-ui}
+.activity-steps .done{background:#517b64;color:#fff1d2;border-color:#345946}
+.activity-steps .next{background:#965b70;color:#fff0cc;box-shadow:0 2px #694352}
+.game-panel button.activity-choice{min-height:44px;min-width:calc(48% - 8px);margin:4px 3px;font-weight:700}
+.game-panel button.activity-assist{display:block;background:#d5bd95;color:#5a4251;border-color:#a99474;min-height:44px;margin-top:12px}
+.activity-puzzle{width:min(100%,340px);aspect-ratio:1;margin:10px auto 16px}
+.activity-puzzle button{aspect-ratio:1;min-height:0!important;text-align:left;align-content:start;line-height:1.25;color:#fff7e1;text-shadow:1px 1px 1px #20192b,-1px -1px 0 #20192b;font-size:16px;border:2px solid #735363;background-repeat:no-repeat}
+.activity-puzzle button.selected{border:3px solid #ffdb8c;outline:2px solid #8e5669;transform:scale(.96)}
+.dance-beat{height:13px;position:relative;background:#785969;border:2px solid #674653;margin:6px 0 14px;overflow:hidden}
+.dance-beat:after{content:'';position:absolute;left:25%;right:20%;top:0;bottom:0;background:#e1b16d66;border-inline:1px solid #f7db9a}
+.dance-beat-fill{height:100%;background:#85aaa0;position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.activity-puzzle button{transition:none}}
+.workshop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.workshop-grid button{min-height:44px;font-size:12px}
+.workshop-done{font-weight:700;color:#365b4b;background:#d9e2b7;border:1px solid #9cae83;padding:10px}

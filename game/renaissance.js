@@ -228,6 +228,7 @@ const rawCharacterSprite=characterSprite, spriteFrames=new Map(),MAX_SPRITE_FRAM
 function framePhase(time,walk,action){
  if(action==='run'||action==='dance'||action==='walk'||walk){const rate=action==='run'?16:action==='dance'?8:12,frame=Math.floor(Math.max(0,time)*rate)%8;return {frame,time:(frame+.01)/rate}}
  if(action==='wave'||action==='water'||action==='laugh'){const frame=Math.floor(Math.max(0,time)*12)%12;return {frame,time:(frame+.01)/12}}
+ if(['hug','kiss','handhold','lean','sleep','sit'].includes(action)){let frame=Math.floor(Math.max(0,time)*4)%4;return {frame,time:(frame+.01)/4}}
  if(action==='idle'){let blink=time%4>3.83;return {frame:blink?1:0,time:blink?3.9:0}}
  return {frame:0,time:0};
 }
