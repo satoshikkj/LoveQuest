@@ -4,13 +4,13 @@ function shade(hex,n){let v=parseInt(hex.slice(1),16);return '#'+[16,8,0].map(s=
 function characterSprite(g,x,y,profile,direction='down',walk=false,npc=false,time=clock,action='idle'){
  const a=normalizeAvatar(profile),ink='#322831',s=a.skin,ss=shade(s,-34),sl=shade(s,23),h=a.hair,hh=a.hairHi,hs=shade(h,-25),c=a.clothes,ch=a.clothesHi,cs=shade(c,-37),acc=a.accessoryColor;
  if(action==='run'||action==='dance'||action==='walk')walk=true;const step=walk?Math.floor(time*(action==='run'?16:action==='dance'?8:12))%8:0,phases=[0,1,2,1,0,-1,-2,-1],phase=walk?phases[step]:0,bob=walk?(step%4===2?2:step%2):0,side=direction==='left'||direction==='right',back=direction==='up',flip=direction==='left'?-1:1;
- g.save();g.translate(Math.round(x),Math.round(y));pixelEllipse(g,0,1,11,4,'#211a2e66');if(side)g.scale(flip,1);g.translate(0,-bob);g.scale(a.body==='broad'?1.17:1,a.body==='small'?.85:a.body==='tall'?1.13:1);if(action==='sit'){g.translate(0,2);g.scale(1,.82)}if(action==='sleep'){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(0,-15)}if(action==='dance'){g.translate(phase*2,-Math.abs(phase)*2)}
+ g.save();g.translate(Math.round(x),Math.round(y));pixelEllipse(g,0,1,11,4,'#211a2e66');if(side)g.scale(flip,1);g.translate(0,-bob);g.scale(a.body==='broad'?1.17:1,a.body==='small'?.85:a.body==='tall'?1.13:1);if(action==='sit'){g.translate(0,2);g.scale(1,.82)}if(action==='sleep'){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(0,-15)}if(action==='dance'){g.translate(phase*2,-Math.abs(phase)*2)}if(action==='lean'){g.rotate(side?.09*flip:.075)}if(action==='laugh'){g.translate(0,-(Math.floor(time*5)%2))}
  const p=(xx,yy,w,z,col)=>R(g,xx,yy,w,z,col);
  // Legs and articulated shoes.
  p(-7,-9,14,7,ink);p(-6,-8,5,Math.max(4,7+phase),a.pants);p(1,-8,5,Math.max(4,7-phase),a.pants);p(-6,-8,2,6+phase,shade(a.pants,23));p(1,-8,2,6-phase,shade(a.pants,23));p(-7,-1+phase,6,3,ink);p(1,-1-phase,7,3,ink);p(-5,-5+phase,3,1,shade(a.pants,-21));p(3,-5-phase,3,1,shade(a.pants,-21));p(-6,-1+phase,5,2,a.shoes);p(2,-1-phase,5,2,a.shoes);p(-6,-1+phase,3,1,shade(a.shoes,35));p(2,-1-phase,4,1,shade(a.shoes,35));
  // Behind-body hair silhouette; styles remain distinct from every angle.
  if(['long','braids','bob','twists','ponytail'].includes(a.style)){p(-10,-30,20,a.style==='bob'?19:26,ink);p(-9,-29,18,a.style==='bob'?17:24,h);p(-9,-25,3,15,hs);p(6,-26,2,17,hh)}
- if(a.style==='ponytail'){p(-14,-30,8,17,ink);p(-13,-29,6,16,h);p(-13,-28,2,11,hh);p(-11,-31,4,2,acc)}if(a.style==='bun'){p(-7,-42,13,9,ink);p(-6,-41,11,7,h);p(-5,-40,6,2,hh)}
+ if(a.style==='ponytail'){let sway=walk?phase:0;p(-13+sway,-30,8,6,ink);p(-14+sway,-25,8,11,ink);p(-13+sway,-29,6,12,h);p(-12+sway,-25,4,11,h);p(-12+sway,-28,2,10,hh);p(-11,-31,4,2,acc)}if(a.style==='bun'){p(-7,-42,13,9,ink);p(-6,-41,11,7,h);p(-5,-40,6,2,hh)}
  // Torso, neck, independently moving arms.
  p(-4,-22,8,6,ink);p(-3,-22,6,5,ss);p(-8,-18,16,12,ink);p(-7,-17,14,10,c);p(-6,-16,11,2,ch);p(-7,-9,14,2,cs);
  const armL=side?1:0,armR=side?2:0;
@@ -31,6 +31,11 @@ function characterSprite(g,x,y,profile,direction='down',walk=false,npc=false,tim
  if(a.outfit==='dress'){p(-7,-13,14,2,cs);p(-8,-11,16,10,ink);p(-7,-10,14,8,c);p(-5,-9,2,6,ch);p(3,-7,2,5,cs);p(-7,-3,14,2,ch)}
  if(a.outfit==='formal'){p(-6,-17,12,10,cs);p(-3,-17,6,8,'#ece0cb');p(-1,-16,2,6,ch);p(-6,-16,3,7,c);p(3,-16,3,7,c);p(-4,-12,1,1,'#eedba5')}
  if(a.outfit==='winter'){p(-7,-18,14,4,ch);p(-7,-14,14,2,cs);p(-7,-9,14,2,cs);p(0,-17,1,9,'#d4b3a1');p(-8,-7,16,2,ch)}
+ // Material-dependent seam highlights and folds at the shoulder, waist and hem.
+ if(!['dress','formal','overalls','winter','overcoat','party'].includes(a.outfit)){p(-6,-17,4,1,ch);p(-7,-16,1,3,shade(c,22));p(5,-15,1,5,shade(c,-21));p(-5,-10,4,1,shade(c,13));p(3,-9,3,1,cs)}
+ if(a.outfit==='dress'||a.outfit==='skirt'){p(-6,-12,9,1,ch);p(-5,-8,1,4,shade(c,20));p(-2,-7,1,5,ch);p(5,-8,1,4,cs)}
+ if(a.outfit==='winter'||a.outfit==='overcoat'){p(-5,-15,2,9,ch);p(4,-15,1,9,cs);p(-3,-10,2,1,shade(c,30))}
+ if(a.footwear==='boots'||a.footwear==='shoes'){p(-6,-2+phase,3,1,shade(a.shoes,32));p(2,-2-phase,3,1,shade(a.shoes,32))}
  // Head contour and ears; facial orientation uses different shapes, not mirrored front-only view.
  p(-7,-37,14,19,ink);p(-9,-34,18,13,ink);p(-10,-30,20,7,ink);p(-6,-39,12,3,ink);
  p(-6,-36,12,17,s);p(-8,-33,16,12,s);p(-9,-29,18,6,s);p(-7,-22,14,2,ss);p(-5,-20,10,1,ss);p(-9,-27,2,3,ss);p(7,-27,2,3,ss);p(-7,-33,2,5,sl);p(-5,-35,6,2,sl);p(7,-26,1,2,sl);if(a.faceShape==='square'){p(-8,-22,16,3,s);p(-7,-20,14,1,ink)}if(a.faceShape==='oval'){p(-8,-23,2,4,ink);p(6,-23,2,4,ink);p(-5,-20,10,2,s)}
@@ -45,8 +50,10 @@ function characterSprite(g,x,y,profile,direction='down',walk=false,npc=false,tim
  if(a.style==='wavy'||a.style==='curly'){for(let i=0;i<5;i++){let xx=-8+i*4,yy=-37-(i%2);p(xx-1,yy,5,5,h);p(xx,yy,3,2,hh);if(a.style==='curly')p(xx,yy+4,4,3,h)}}
  if(['long','bob','braids','bun'].includes(a.style)){p(-8,-33,5,6,h);p(4,-33,4,4,h);p(-5,-35,7,2,hh)}
  }
+ // Individually authored pixel clusters for the crown, not an unbroken solid band.
+ if(a.style!=='bald'){p(-6,-38,4,1,hh);p(-7,-37,2,2,shade(hh,10));p(-2,-37,3,1,shade(hh,-10));p(3,-36,3,2,hs);p(5,-34,2,1,shade(h,-16));if(['curly','afro','wavy'].includes(a.style))for(let i=0;i<4;i++){let xx=-7+i*4;p(xx,-37+(i%2),2,1,hh);p(xx+1,-35+(i%2),2,1,hs)}}
  if(back){p(-8,-34,16,14,a.style==='bald'?s:h);p(-6,-33,3,9,a.style==='bald'?sl:hh);p(4,-30,3,9,a.style==='bald'?ss:hs);p(-4,-20,8,2,ss)}
- else if(side){p(-8,-32,5,11,a.style==='bald'?s:h);p(-4,-30,2,5,ss);if(['kiss','hug','sleep','happy'].includes(action)){p(3,-27,3,1,ink)}else{p(4,-28,2,3,a.eyes);p(4,-28,1,1,'#fff3dc')}p(8,-25,3,3,s);p(7,-24,3,1,ss);p(4,-22,4,1,'#925f5c');if(a.glasses){p(2,-30,6,1,ink);p(2,-30,1,5,ink);p(7,-29,1,4,ink);p(-3,-28,6,1,ink)}}
+ else if(side){p(-8,-32,5,11,a.style==='bald'?s:h);p(-4,-30,2,5,ss);if(['kiss','hug','sleep','happy','laugh','blush','lean'].includes(action)){p(3,-27,3,1,ink)}else{p(4,-28,2,3,a.eyes);p(4,-28,1,1,'#fff3dc')}p(8,-25,3,3,s);p(7,-24,3,1,ss);p(4,-22,4,1,'#925f5c');if(['laugh','blush','lean'].includes(action)){p(5,-24,3,1,shade(s,-26));p(5,-22,3,2,action==='laugh'?'#5f3e46':'#9c6166')}if(a.glasses){p(2,-30,6,1,ink);p(2,-30,1,5,ink);p(7,-29,1,4,ink);p(-3,-28,6,1,ink)}}
  else{p(-6,-29,4,1,ss);p(2,-29,4,1,ss);p(-6,-28,5,4,'#e9d9bd');p(2,-28,5,4,'#e9d9bd');p(-5,-28,3,4,a.eyes);p(3,-28,3,4,a.eyes);p(-5,-28,1,1,'#fff3db');p(3,-28,1,1,'#fff3db');p(-6,-29,5,1,shade(h,-8));p(2,-29,5,1,shade(h,-8));p(-1,-25,2,2,ss);p(-1,-25,1,1,sl);p(-2,-21,4,1,'#996060');p(-7,-23,2,1,shade(s,-15));p(5,-23,2,1,shade(s,-15));
  if(a.brows==='thick'){p(-6,-30,5,2,h);p(2,-30,5,2,h)}else if(a.brows==='straight'){p(-6,-30,5,1,h);p(2,-30,5,1,h)}
  if(a.eyeShape==='almond'){p(-6,-27,5,2,a.eyes);p(2,-27,5,2,a.eyes);p(-5,-27,1,1,'#fff3db');p(3,-27,1,1,'#fff3db')}else if(a.eyeShape==='large'){p(-6,-28,4,4,a.eyes);p(2,-28,4,4,a.eyes);p(-5,-28,1,2,'#fff3db');p(3,-28,1,2,'#fff3db')}
@@ -54,6 +61,9 @@ function characterSprite(g,x,y,profile,direction='down',walk=false,npc=false,tim
  if(a.faceDetail==='mole')p(6,-23,1,1,'#594044');if(a.faceDetail==='scar'){p(5,-28,1,3,ss);p(4,-25,1,2,ss)}if(a.faceDetail==='stubble'){for(let xx=-5;xx<6;xx+=2)p(xx,-22+(xx%2),1,2,hs)}
  if(action==='sleep'||action==='hug'||action==='kiss'||action==='happy'||(!walk&&action==='idle'&&time%4>3.83)){p(-6,-28,5,4,s);p(2,-28,5,4,s);p(-5,-26,3,1,ink);p(3,-26,3,1,ink);p(-2,-22,4,1,'#ac5d66')}
  if(action==='surprise'){p(-2,-22,4,3,ss);p(-1,-21,2,2,ink)}
+ if(['blush','laugh','lean'].includes(action)){p(-6,-28,5,4,s);p(2,-28,5,4,s);p(-6,-26,1,1,ink);p(-5,-27,3,1,ink);p(-2,-26,1,1,ink);p(2,-26,1,1,ink);p(3,-27,3,1,ink);p(6,-26,1,1,ink);p(-7,-24,3,2,shade(s,-26));p(5,-24,3,2,shade(s,-26));if(action==='laugh'){p(-3,-23,6,3,ink);p(-2,-23,4,1,'#f3dbc3');p(-2,-21,4,1,'#b86f72')}else{p(-2,-22,4,1,'#9e5963');p(-1,-21,2,1,shade(s,-22))}}
+ if(action==='sad'){p(-6,-29,4,1,ink);p(-6,-28,1,1,ink);p(2,-29,4,1,ink);p(5,-28,1,1,ink);p(-2,-21,4,1,'#9d6665');p(-2,-22,1,1,'#9d6665');p(1,-22,1,1,'#9d6665')}
+
  if(a.glasses){for(let xx of [-7,1]){p(xx,-29,6,1,ink);p(xx,-24,6,1,ink);p(xx,-28,1,4,ink);p(xx+5,-28,1,4,ink)}p(-1,-27,3,1,ink)}
  if(a.faceDetail==='freckles')for(let xx of [-6,-4,3,5])p(xx,-24,1,1,ss);if(a.faceDetail==='beard'){p(-6,-23,2,4,h);p(4,-23,2,4,h);p(-4,-20,8,2,h)}if(a.faceDetail==='moustache'){p(-3,-23,6,1,h);p(-4,-22,3,1,h);p(1,-22,3,1,h)}
  }

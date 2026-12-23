@@ -4,7 +4,7 @@ class Element{constructor(t){this.tagName=t.toUpperCase();this.children=[];this.
 const els={},el=id=>els[id]||=new Element('div');el('joystick').append(new Element('span'));el('sealCanvas').width=160;el('sealCanvas').height=100;el('portrait').width=76;el('portrait').height=76;
 const document={getElementById:el,createElement:t=>new Element(t),documentElement:new Element('html'),body:new Element('body'),querySelectorAll:()=>[],querySelector:()=>null,addEventListener:()=>{},hidden:false};
 const data={};const c=vm.createContext({document,console,Math,Date,Array,Number,String,JSON,Error,Boolean,Set,setInterval:()=>0,setTimeout:()=>0,clearInterval(){},clearTimeout(){},addEventListener(){},matchMedia:()=>({matches:false}),requestAnimationFrame(){},cancelAnimationFrame(){},performance:{now:()=>0},localStorage:{setItem(k,v){data[k]=v},getItem(k){return data[k]||null},removeItem(k){delete data[k]}},window:{},navigator:{},crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,Uint8Array,btoa,atob,confirm:()=>true});
-for(let f of ['art','worlds','campaigns','story','storage','characters','renaissance','projects','audio','engine','ui','studio'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../game',f+'.js'),'utf8'),c,{filename:f});
+for(let f of ['art','worlds','campaigns','story','storage','characters','renaissance','atelier-art','retreats','projects','audio','engine','ui','studio'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../game',f+'.js'),'utf8'),c,{filename:f});
 const run=s=>vm.runInContext(s,c);
 // No browser rasterization in this handler suite; visual paths are covered by tests/art.test.cjs.
 run('draw=()=>{};cacheStaticArt=()=>{};paintTerrain=()=>{}');
@@ -85,3 +85,17 @@ assert.deepEqual(Array.from(sealFlow),[true,true,true]);
 console.log('V10.5 earned envelope reveal and direct unlocked album review passed');
 assert.equal(run("framePhase(0.2,true,'run').frame"),3);
 assert.ok(run('sceneCache.size')<=4);
+
+// V10.10: every scenic area is playable, not just a painted backdrop.
+for(let w=0;w<3;w++){
+ const result=run(`(()=>{begin(${w},null,true,false);pos={x:320,y:455};interactGame();if(area!=='overworld')throw Error('Locked scenic path opened');chapter=2;unlocked=storyOrder(gift.storyOrder).slice(0,chapter);resetTask();
+ function reach(start){let seen=new Set([start.join(',')]),q=[start];for(let i=0;i<q.length;i++){let [x,y]=q[i];for(let [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]){let a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&!blocked(a,b)){seen.add(k);q.push([a,b])}}}return q}
+ let old=reach([320,245]);if(!old.some(p=>Math.hypot(p[0]-320,p[1]-455)<26))throw Error('Unreachable gate');pos={x:320,y:455};interactGame();if(area!=='retreat')throw Error('Open scenic path not entered');
+ let a=retreatCurrent(),q=reach(a.spawn),check=[...a.finds.map(f=>[f.pos,29]),[a.finish,38],[a.exit,27]];let reached=check.map(([target,range])=>q.some(p=>Math.hypot(p[0]-target[0],p[1]-target[1])<range));if(!reached.every(Boolean))throw Error('Unreachable retreat target '+JSON.stringify(reached));
+ for(let f of a.finds){let p=q.find(p=>Math.hypot(p[0]-f.pos[0],p[1]-f.pos[1])<27);pos={x:p[0],y:p[1]};interactGame()}
+ if(retreatFindCount()!==3)throw Error('Collectibles not recorded');let p=q.find(p=>Math.hypot(p[0]-a.finish[0],p[1]-a.finish[1])<36);pos={x:p[0],y:p[1]};interactGame();
+ body.children.find(e=>e.textContent===a.choices[0]).onclick();let grid=body.children.find(e=>e.className==='retreat-games'),seq=world===0?[0,1,2,3,0]:world===1?[2,0,1,3,1]:[1,0,2,3,1];grid.children[(seq[0]+1)%4].onclick();for(let i of seq)grid.children[i].onclick();
+ if(!sideDone.includes('retreat-finish')||inventory[a.reward]!==1||chapter!==2)throw Error('Scenic activity did not reward once');closePanel();let save=snapshot();restore(save);if(area!=='retreat'||retreatFindCount()!==3||inventory[a.reward]!==1||decisions.retreat!==a.choices[0])throw Error('Scenic save did not restore');
+ pos={x:a.exit[0],y:a.exit[1]};interactGame();if(area!=='overworld')throw Error('Exit failed');return reached.length})()`);
+ assert.equal(result,5);console.log('V10.10 world '+w+': gate lock, 5 reachable scenic points, treasure hunt, sequence activity, reward, save and exit passed')
+}

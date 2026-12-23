@@ -1,0 +1,21 @@
+/* V10.10 — parchment, carved frames, readable mobile controls and original icons. */
+#foot #audioToggle{font:700 11px/1.3 system-ui;background:#3f344a;color:#f7dfb4;border:1px solid #b28a78;box-shadow:0 2px #1d172b;min-height:32px;padding:5px 8px;white-space:nowrap}
+#foot #audioToggle[aria-pressed=true]{background:#49715f;color:#f7e6bf;border-color:#9abc91}
+.game-panel .item-visual{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px;padding:10px;border:1px solid #b79877;background:#f9e6bf;box-shadow:2px 2px #c9a580}
+.item-visual canvas{width:48px;height:48px;image-rendering:pixelated;background:#d7bd98;border:2px solid #9e795d;box-shadow:inset 0 0 0 2px #f2d8af}
+.item-visual strong{color:#603b53;font-size:14px;overflow-wrap:anywhere}.item-visual p{font-size:12px;margin:4px 0}
+.retreat-destination{border:2px solid #ab8469;background:#f7e7c8;padding:13px;margin-top:14px;box-shadow:3px 3px #c7a17f}
+.retreat-destination h3{font:400 15px/1.45 var(--lq-pixel);color:#87536a;margin:0 0 5px}
+.retreat-postcard{display:block;width:100%;height:auto;image-rendering:pixelated;border:6px solid #fff1d3;box-shadow:0 0 0 1px #8d6f62,4px 4px #c39e7b;margin-bottom:14px;background:#29344b}
+.retreat-sequence{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 16px}
+.retreat-sequence span{font:700 11px system-ui;padding:8px 7px;border:1px solid #b99a7b;background:#e0c79e;color:#77565b}
+.retreat-sequence .lit{background:#598068;border-color:#365e4b;color:#fff0cd}
+.retreat-sequence .next{background:#b16a7a;border:2px solid #754557;color:#fff0cf;padding:7px 6px}
+.retreat-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.retreat-games button{display:grid;justify-items:center;gap:7px;padding:10px;font:700 13px system-ui;background:#805467;border:2px solid #5e3c52;color:#ffebc7;min-height:95px}
+.retreat-games canvas{width:48px;height:48px;image-rendering:pixelated;background:#46374b;border:1px solid #d1ad89}
+.retreat-games button:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:700px){#foot{gap:5px;flex-wrap:wrap}#foot #audioToggle{font-size:10px;padding:4px 6px;min-height:29px}#foot #dedication{font-size:10px;overflow-wrap:anywhere}#foot #caption{font-size:10px}.retreat-games button{min-height:85px}.game-panel .item-visual{gap:8px}}
+.sprint-btn{display:none;position:absolute;right:12px;bottom:94px;min-width:64px;min-height:34px;background:#594860eb;border:2px solid #d8b88b;color:#ffe9bd;font:700 10px system-ui;touch-action:none;box-shadow:0 2px #251c32;pointer-events:auto}
+.sprint-btn[aria-pressed=true]{background:#a66c74;box-shadow:inset 0 1px #f0bf9b}
+@media (pointer:coarse),(max-width:700px){.sprint-btn{display:block}.left-handed .sprint-btn{right:auto;left:12px}}
